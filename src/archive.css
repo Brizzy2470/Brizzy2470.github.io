@@ -622,3 +622,45 @@
   .archiveProjectBack, .archiveRailControls button { transition: none; }
   .archiveProjectGallery { animation: none; }
 }
+
+
+/* CARD-TO-GALLERY TRANSITION: a clicked cover expands to fill the viewport.
+   This clone is independent of the React view switch, avoiding a flash. */
+.archiveProjectCardZoom,
+.archiveProjectCardZoom:nth-child(even),
+.archiveProjectCardZoom:nth-child(3n) {
+  position: fixed;
+  min-width: 0;
+  max-width: none;
+  overflow: hidden;
+  isolation: isolate;
+  transition: none !important;
+  scroll-snap-align: none;
+  will-change: left, top, width, height, clip-path;
+}
+.archiveProjectCardZoom::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -40%;
+  right: -16%;
+  width: 40%;
+  height: 190%;
+  background: var(--accent);
+  opacity: .75;
+  transform: rotate(17deg);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.archiveProjectCardZoom .archiveProjectCardArt img {
+  transition: none !important;
+}
+.archiveProjectCardZoom .archiveProjectCardBody strong {
+  max-width: 90vw;
+  text-shadow: .045em .045em 0 var(--ink);
+}
+.archiveProjectCardZoom .archiveProjectCardTop,
+.archiveProjectCardZoom .archiveProjectCardBody,
+.archiveProjectCardZoom .archiveProjectCardBottom {
+  z-index: 3;
+}

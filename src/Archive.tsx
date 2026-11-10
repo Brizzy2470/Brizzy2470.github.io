@@ -90,12 +90,16 @@ export default function Archive() {
   const fileTransitionRef = useRef<HTMLDivElement>(null);
   const fileTransitionLabelRef = useRef<HTMLSpanElement>(null);
   const fileTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const zoomTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const zoomCardRef = useRef<HTMLElement | null>(null);
+  const zoomPreviousOverflowRef = useRef<string | null>(null);
   const fileTransitionBusyRef = useRef(false);
 
   const imageCount = activeProject?.images.length ?? 0;
   const activeImage = lightboxIndex !== null ? activeProject?.images[lightboxIndex] : undefined;
 
-  // Same PageTransition wipe as OPEN CASE, for BOTH category and project changes.
+  // Keep the existing OPEN CASE wipe for category and return navigation.
+  // Opening a project itself uses the growing-card transition below.
   // Query-string navigation keeps browser back/forward and deep links working.
   const changeView = (category: Category | null, projectSlug: string | null = null) => {
     if (fileTransitionBusyRef.current) return;
@@ -157,6 +161,104 @@ export default function Archive() {
       .to(curtain, { xPercent: 120, duration: 0.55, ease: "power4.out" }, ">+=0.09");
   };
 
+  // Grow the ACTUAL clicked card into a full-screen cover, then reveal its gallery.
+  // An independent DOM clone survives the query-string update, so there is no
+  // flash or jump when React replaces the project picker with the gallery.
+  const openProject = (project: ArchiveProject, card: HTMLButtonElement) => {
+    if (fileTransitionBusyRef.current || !selected) return;
+
+    const bounds = card.getBoundingClientRect();
+    const enlargedCard = card.cloneNode(true) as HTMLButtonElement;
+    enlargedCard.classList.add("archiveProjectCardZoom");
+    enlargedCard.setAttribute("aria-hidden", "true");
+    enlargedCard.setAttribute("inert", "");
+    enlargedCard.tabIndex = -1;
+    enlargedCard.disabled = true;
+    enlargedCard.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
+
+    fileTransitionBusyRef.current = true;
+    zoomCardRef.current = enlargedCard;
+    zoomPreviousOverflowRef.current = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.body.appendChild(enlargedCard);
+
+    gsap.set(enlargedCard, {
+      position: "fixed",
+      left: bounds.left,
+      top: bounds.top,
+      width: bounds.width,
+      height: bounds.height,
+      maxWidth: "none",
+      margin: 0,
+      x: 0,
+      y: 0,
+      rotation: 0,
+      scale: 1,
+      zIndex: 10001,
+      pointerEvents: "auto",
+      clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)",
+    });
+
+    const headline = enlargedCard.querySelector<HTMLElement>(".archiveProjectCardBody strong");
+    const cover = enlargedCard.querySelector<HTMLElement>(".archiveProjectCardArt img");
+    const removeZoom = () => {
+      enlargedCard.remove();
+      if (zoomCardRef.current === enlargedCard) zoomCardRef.current = null;
+      zoomTimelineRef.current = null;
+      if (zoomPreviousOverflowRef.current !== null) {
+        document.body.style.overflow = zoomPreviousOverflowRef.current;
+        zoomPreviousOverflowRef.current = null;
+      }
+      fileTransitionBusyRef.current = false;
+      document.querySelector<HTMLButtonElement>(".archiveProjectBack")?.focus({ preventScroll: true });
+    };
+
+    const timeline = gsap.timeline({ onComplete: removeZoom });
+    zoomTimelineRef.current = timeline;
+
+    // The sharp acceleration and enlarged lettering echo the Persona case files.
+    timeline.to(enlargedCard, {
+      left: 0,
+      top: 0,
+      width: window.innerWidth,
+      height: window.innerHeight,
+      borderWidth: 0,
+      boxShadow: "0 0 0 0 rgba(0, 0, 0, 0)",
+      duration: 0.78,
+      ease: "power4.inOut",
+    });
+    if (headline) {
+      timeline.to(headline, {
+        fontSize: Math.min(176, Math.max(52, window.innerWidth * 0.12)),
+        lineHeight: 0.82,
+        duration: 0.7,
+        ease: "power3.inOut",
+      }, 0.06);
+    }
+    if (cover) {
+      timeline.to(cover, {
+        scale: 1.17,
+        filter: "grayscale(0%) contrast(1.12)",
+        duration: 0.78,
+        ease: "power3.inOut",
+      }, 0);
+    }
+
+    timeline.add(() => {
+      // Switch the view while the expanded card fully covers the screen.
+      flushSync(() => {
+        setLightboxIndex(null);
+        setSearchParams({ category: selected.id, project: project.slug });
+      });
+      resultsRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+    });
+    timeline.to(enlargedCard, {
+      clipPath: "polygon(0 0, 100% 0, 100% 0, 0 0)",
+      duration: 0.55,
+      ease: "power4.inOut",
+    }, ">+=0.14");
+  };
+
   // Direct URLs and browser history should land on the category/project view.
   useLayoutEffect(() => {
     if (fileTransitionBusyRef.current) return;
@@ -166,6 +268,11 @@ export default function Archive() {
 
   useEffect(() => () => {
     fileTimelineRef.current?.kill();
+    zoomTimelineRef.current?.kill();
+    zoomCardRef.current?.remove();
+    if (zoomPreviousOverflowRef.current !== null) {
+      document.body.style.overflow = zoomPreviousOverflowRef.current;
+    }
   }, []);
 
   // Browser back/forward can change the project without using changeView.
@@ -348,7 +455,7 @@ export default function Archive() {
                       className="archiveProjectCard"
                       key={project.slug}
                       type="button"
-                      onClick={() => changeView(selected.id, project.slug)}
+                      onClick={(event) => openProject(project, event.currentTarget)}
                       aria-label={`Open ${project.title} with ${project.images.length} images`}
                     >
                       <span className="archiveProjectCardArt" aria-hidden="true">
