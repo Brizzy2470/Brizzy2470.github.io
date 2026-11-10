@@ -127,11 +127,11 @@
   clip-path: polygon(0 3%, 97% 0, 100% 96%, 3% 100%);
 }
 .vaultDoorInset::before {
-  content: "NO.\A 00";
+  content: "NO. 00";
   white-space: pre;
   position: absolute;
-  top: 32%;
-  left: 7%;
+  top: 42%;
+  left: 3%;
   z-index: 1;
   color: var(--v-accent);
   font-family: var(--v-display);
@@ -144,9 +144,9 @@
   transform: rotate(-7deg);
 }
 .vaultDoor--right .vaultDoorInset::before {
-  content: "ARCH\A IVE.";
-  top: 28%;
-  left: 7%;
+  content: "ARCHIVE.";
+  top: 40%;
+  left: 20%;
   color: var(--v-paper);
   font-size: clamp(3rem, 9vw, 11rem);
   -webkit-text-stroke: 1px var(--v-paper);
