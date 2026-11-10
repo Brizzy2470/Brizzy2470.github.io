@@ -9,11 +9,11 @@ export const site = {
     name: "Brandon Phan",
     portfolioName: "Brandon Phan's Portfolio",
 
-    // Easiest option: put a file at public/images/profile/profile.jpg.
+    // Easiest option: put a file at public/images/profile/profile.avif.
     // Until then, the site falls back to the current profile image in the GitHub repo.
-    profileImage: "/images/profile/profile.jpg",
+    profileImage: "/images/profile/profile.avif",
     profileImageFallback:
-      "https://raw.githubusercontent.com/Brizzy2470/Brizzy2470.github.io/refs/heads/main/src/images/profile.jpg",
+      "https://raw.githubusercontent.com/Brizzy2470/Brizzy2470.github.io/refs/heads/main/src/images/profile.avif",
   },
 
   hero: {

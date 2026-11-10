@@ -1,6 +1,6 @@
 Put the main profile photo in this folder and name it:
 
-profile.jpg
+profile.avif
 
 Expected path:
-public/images/profile/profile.jpg
+public/images/profile/profile.avif

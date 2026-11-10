@@ -8,8 +8,8 @@ The existing Home / Work / About / Contact / Project Detail structure, GSAP moti
 
 ## One binary-asset note
 
-The build environment used to prepare this ZIP could read the repository's source code but could not directly copy the repository's binary `src/images/profile.jpg` into the package. To avoid breaking the landing page, `src/data/site.ts` is configured to fall back to that exact image on the original GitHub repository until a local replacement is added at:
+The build environment used to prepare this ZIP could read the repository's source code but could not directly copy the repository's binary `src/images/profile.avif` into the package. To avoid breaking the landing page, `src/data/site.ts` is configured to fall back to that exact image on the original GitHub repository until a local replacement is added at:
 
-`public/images/profile/profile.jpg`
+`public/images/profile/profile.avif`
 
 Once that local file exists, it is used automatically and the fallback is no longer needed during normal use.

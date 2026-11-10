@@ -70,7 +70,7 @@ Adding photos alone does **not** require editing this file.
 
 Put the profile image here:
 
-`public/images/profile/profile.jpg`
+`public/images/profile/profile.avif`
 
 The included project temporarily falls back to the profile photo currently hosted in the original GitHub repository if this local file has not been added yet.
 

@@ -96,7 +96,7 @@ export default function About() {
         <div className="aboutCharacterStage">
           <img
             className="aboutCharacterImage"
-            src="/images/profile/about-profile.png"
+            src="/images/profile/about-profile.avif"
             alt="Profile portrait"
           />
 

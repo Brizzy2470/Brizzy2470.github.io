@@ -330,6 +330,10 @@ export default function Home() {
                     event.currentTarget.src = site.owner.profileImageFallback;
                   }
                 }}
+                // prioritize loading profile image
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
               />
             </div>
 
