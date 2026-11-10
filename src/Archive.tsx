@@ -74,6 +74,15 @@ const collections = categories.map((category) => {
   };
 });
 
+type PendingMorph = {
+  slug: string;
+  cover: HTMLImageElement | null;
+  card: HTMLButtonElement;
+  veil: HTMLDivElement;
+  finish: () => void;
+  started: boolean;
+};
+
 const twoDigits = (number: number) => String(number).padStart(2, "0");
 
 export default function Archive() {
@@ -92,7 +101,12 @@ export default function Archive() {
   const fileTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const zoomTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const zoomCardRef = useRef<HTMLElement | null>(null);
-  const zoomPreviousOverflowRef = useRef<string | null>(null);
+  const morphTargetRef = useRef<HTMLImageElement | null>(null);
+  const morphFlyingRef = useRef<HTMLImageElement | null>(null);
+  const zoomScrollGuardRef = useRef<((event: Event) => void) | null>(null);
+  const zoomVeilRef = useRef<HTMLDivElement | null>(null);
+  const zoomFrameRef = useRef<number | null>(null);
+  const pendingMorphRef = useRef<PendingMorph | null>(null);
   const fileTransitionBusyRef = useRef(false);
 
   const imageCount = activeProject?.images.length ?? 0;
@@ -161,9 +175,9 @@ export default function Archive() {
       .to(curtain, { xPercent: 120, duration: 0.55, ease: "power4.out" }, ">+=0.09");
   };
 
-  // Grow the ACTUAL clicked card into a full-screen cover, then reveal its gallery.
-  // An independent DOM clone survives the query-string update, so there is no
-  // flash or jump when React replaces the project picker with the gallery.
+  // Expand a copy of the clicked card. It stays above the page while the
+  // router renders the destination; the image shrink begins in useLayoutEffect
+  // only AFTER React has committed the actual gallery DOM.
   const openProject = (project: ArchiveProject, card: HTMLButtonElement) => {
     if (fileTransitionBusyRef.current || !selected) return;
 
@@ -178,86 +192,210 @@ export default function Archive() {
 
     fileTransitionBusyRef.current = true;
     zoomCardRef.current = enlargedCard;
-    zoomPreviousOverflowRef.current = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+
+    // Block user-initiated scrolling without removing the scrollbar, because
+    // a scrollbar-width change would move our destination mid-animation.
+    const blockScroll = (event: Event) => {
+      if (event instanceof KeyboardEvent &&
+          ![" ", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) return;
+      if (event.cancelable) event.preventDefault();
+    };
+    zoomScrollGuardRef.current = blockScroll;
+    window.addEventListener("wheel", blockScroll, { passive: false });
+    window.addEventListener("touchmove", blockScroll, { passive: false });
+    window.addEventListener("keydown", blockScroll);
     document.body.appendChild(enlargedCard);
 
     gsap.set(enlargedCard, {
       position: "fixed",
-      left: bounds.left,
-      top: bounds.top,
-      width: bounds.width,
-      height: bounds.height,
-      maxWidth: "none",
-      margin: 0,
-      x: 0,
-      y: 0,
-      rotation: 0,
-      scale: 1,
-      zIndex: 10001,
-      pointerEvents: "auto",
+      left: bounds.left, top: bounds.top,
+      width: bounds.width, height: bounds.height,
+      maxWidth: "none", margin: 0, x: 0, y: 0,
+      rotation: 0, scale: 1, zIndex: 10001,
+      pointerEvents: "none",
       clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)",
     });
 
     const headline = enlargedCard.querySelector<HTMLElement>(".archiveProjectCardBody strong");
-    const cover = enlargedCard.querySelector<HTMLElement>(".archiveProjectCardArt img");
-    const removeZoom = () => {
+    const cover = enlargedCard.querySelector<HTMLImageElement>(".archiveProjectCardArt img");
+    let flyingCover: HTMLImageElement | null = null;
+    let veil: HTMLDivElement | null = null;
+    let finished = false;
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      const landingTarget = morphTargetRef.current;
+      landingTarget?.classList.remove("archiveMorphTarget");
+      if (landingTarget) gsap.set(landingTarget, { clearProps: "opacity,visibility" });
+      morphTargetRef.current = null;
+      document.documentElement.classList.remove("archiveMorphInProgress");
+      flyingCover?.remove();
+      morphFlyingRef.current = null;
       enlargedCard.remove();
       if (zoomCardRef.current === enlargedCard) zoomCardRef.current = null;
+      veil?.remove();
+      zoomVeilRef.current = null;
       zoomTimelineRef.current = null;
-      if (zoomPreviousOverflowRef.current !== null) {
-        document.body.style.overflow = zoomPreviousOverflowRef.current;
-        zoomPreviousOverflowRef.current = null;
-      }
+      pendingMorphRef.current = null;
+      window.removeEventListener("wheel", blockScroll);
+      window.removeEventListener("touchmove", blockScroll);
+      window.removeEventListener("keydown", blockScroll);
+      zoomScrollGuardRef.current = null;
       fileTransitionBusyRef.current = false;
       document.querySelector<HTMLButtonElement>(".archiveProjectBack")?.focus({ preventScroll: true });
     };
 
-    const timeline = gsap.timeline({ onComplete: removeZoom });
-    zoomTimelineRef.current = timeline;
-
-    // The sharp acceleration and enlarged lettering echo the Persona case files.
-    timeline.to(enlargedCard, {
-      left: 0,
-      top: 0,
-      width: window.innerWidth,
-      height: window.innerHeight,
-      borderWidth: 0,
-      boxShadow: "0 0 0 0 rgba(0, 0, 0, 0)",
-      duration: 0.78,
-      ease: "power4.inOut",
+    const expand = gsap.timeline();
+    zoomTimelineRef.current = expand;
+    expand.to(enlargedCard, {
+      left: 0, top: 0,
+      width: window.innerWidth, height: window.innerHeight,
+      borderWidth: 0, boxShadow: "0 0 0 0 rgba(0,0,0,0)",
+      duration: 0.78, ease: "power4.inOut",
     });
-    if (headline) {
-      timeline.to(headline, {
-        fontSize: Math.min(176, Math.max(52, window.innerWidth * 0.12)),
-        lineHeight: 0.82,
-        duration: 0.7,
-        ease: "power3.inOut",
-      }, 0.06);
-    }
-    if (cover) {
-      timeline.to(cover, {
-        scale: 1.17,
-        filter: "grayscale(0%) contrast(1.12)",
-        duration: 0.78,
-        ease: "power3.inOut",
-      }, 0);
-    }
+    if (headline) expand.to(headline, {
+      fontSize: Math.min(176, Math.max(52, window.innerWidth * 0.12)),
+      lineHeight: 0.82, duration: 0.7, ease: "power3.inOut",
+    }, 0.06);
+    if (cover) expand.to(cover, {
+      scale: 1.17, filter: "grayscale(0%) contrast(1.12)",
+      duration: 0.78, ease: "power3.inOut",
+    }, 0);
+    expand.add(() => enlargedCard.classList.add("archiveProjectCardZoomSettling"), 0.54);
 
-    timeline.add(() => {
-      // Switch the view while the expanded card fully covers the screen.
+    expand.add(() => {
+      // Capture exactly the on-screen coordinates of the enlarged cover.
+      // Reparenting the SAME img keeps the already loaded image visible.
+      const rect = cover?.getBoundingClientRect();
+      if (cover && rect && rect.width > 0 && rect.height > 0) {
+        const style = window.getComputedStyle(cover);
+        const objectFit = style.objectFit;
+        const objectPosition = style.objectPosition;
+        const filter = style.filter;
+        flyingCover = cover;
+        morphFlyingRef.current = cover;
+        document.body.appendChild(cover);
+        gsap.set(cover, {
+          position: "fixed", left: rect.left, top: rect.top,
+          width: rect.width, height: rect.height,
+          maxWidth: "none", maxHeight: "none",
+          margin: 0, padding: 0, border: 0,
+          x: 0, y: 0, rotation: 0, scale: 1,
+          objectFit, objectPosition, filter, opacity: 1,
+          zIndex: 10003, pointerEvents: "none",
+          clipPath: "none", willChange: "left,top,width,height",
+        });
+      }
+
+      veil = document.createElement("div");
+      veil.setAttribute("aria-hidden", "true");
+      zoomVeilRef.current = veil;
+      document.body.appendChild(veil);
+      gsap.set(veil, {
+        position: "fixed", inset: 0, backgroundColor: "var(--ink)",
+        opacity: 1, zIndex: 10000, pointerEvents: "none",
+      });
+      if (flyingCover) gsap.set(enlargedCard, { visibility: "hidden" });
+
+      // Register the pending morph BEFORE changing the URL. The destination
+      // may commit synchronously or on a later React render.
+      pendingMorphRef.current = {
+        slug: project.slug, cover: flyingCover, card: enlargedCard,
+        veil, finish, started: false,
+      };
+      document.documentElement.classList.add("archiveMorphInProgress");
       flushSync(() => {
         setLightboxIndex(null);
         setSearchParams({ category: selected.id, project: project.slug });
       });
-      resultsRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
     });
-    timeline.to(enlargedCard, {
-      clipPath: "polygon(0 0, 100% 0, 100% 0, 0 0)",
-      duration: 0.55,
-      ease: "power4.inOut",
-    }, ">+=0.14");
   };
+
+  // The destination measurement belongs here, NOT inside the click timeline.
+  // React Router is allowed to defer the URL update; this effect only runs
+  // after the new project gallery actually exists in the DOM.
+  useLayoutEffect(() => {
+    const pending = pendingMorphRef.current;
+    if (!pending || !activeProject || pending.slug !== activeProject.slug || pending.started) return;
+
+    const gallery = resultsRef.current?.querySelector<HTMLElement>(".archiveProjectGallery");
+    if (!gallery) return;
+    const target = gallery.querySelector<HTMLImageElement>(".archiveMasonry .archiveTile img");
+    if (!target || !pending.cover) {
+      pending.started = true;
+      // Image-free project: preserve the original simple reveal.
+      zoomTimelineRef.current = gsap.timeline({ onComplete: pending.finish })
+        .to(pending.card, { opacity: 0, duration: 0.3 }, 0)
+        .to(pending.veil, { opacity: 0, duration: 0.55 }, 0);
+      resultsRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+      return;
+    }
+
+    pending.started = true;
+    morphTargetRef.current = target;
+    const cover = pending.cover;
+    const naturalW = cover.naturalWidth || 1200;
+    const naturalH = cover.naturalHeight || 800;
+    target.loading = "eager";
+    target.width = naturalW;
+    target.height = naturalH;
+    target.style.aspectRatio = `${naturalW} / ${naturalH}`;
+    target.classList.add("archiveMorphTarget");
+
+    // Position the REAL gallery tile before reading its rectangle; the flying
+    // cover is fixed to the viewport and doesn't move when the page scrolls.
+    target.scrollIntoView({ behavior: "auto", block: "center", inline: "nearest" });
+    zoomFrameRef.current = requestAnimationFrame(() => {
+      zoomFrameRef.current = null;
+      if (pendingMorphRef.current !== pending) return;
+      const landing = target.getBoundingClientRect();
+      if (landing.width === 0 || landing.height === 0) {
+        // Do not instantly drop the overlay if layout hasn't resolved yet.
+        // Scroll to gallery and make another measurement on the next frame.
+        zoomFrameRef.current = requestAnimationFrame(() => {
+          zoomFrameRef.current = null;
+          if (pendingMorphRef.current !== pending) return;
+          const retry = target.getBoundingClientRect();
+          animateLanding(retry);
+        });
+        return;
+      }
+      animateLanding(landing);
+    });
+
+    const animateLanding = (landing: DOMRect) => {
+      if (landing.width <= 0 || landing.height <= 0) {
+        // A broken/empty layout should still release the page, not trap input.
+        pending.finish();
+        return;
+      }
+      const timeline = gsap.timeline({ onComplete: pending.finish });
+      zoomTimelineRef.current = timeline;
+      timeline.to(pending.veil, { opacity: 0, duration: 0.9, ease: "power2.out" }, 0.12);
+      // This is a real 1.2-second shrink, driven by the destination image's
+      // measured viewport box, not an estimated thumbnail location.
+      timeline.to(cover, {
+        left: landing.left, top: landing.top,
+        width: landing.width, height: landing.height,
+        filter: "none", duration: 1.2, ease: "power3.inOut",
+      }, 0);
+      // Reveal target AFTER the moving image has landed on the same pixels.
+      timeline.add(() => {
+        target.classList.remove("archiveMorphTarget");
+        gsap.set(target, { opacity: 0 });
+      }, 1.15);
+      timeline.to(target, { opacity: 1, duration: 0.13, ease: "none" }, 1.15);
+      timeline.to(cover, { opacity: 0, duration: 0.13, ease: "none" }, 1.15);
+    };
+
+    return () => {
+      if (zoomFrameRef.current !== null) {
+        cancelAnimationFrame(zoomFrameRef.current);
+        zoomFrameRef.current = null;
+      }
+    };
+  }, [selected?.id, activeProject?.slug]);
 
   // Direct URLs and browser history should land on the category/project view.
   useLayoutEffect(() => {
@@ -269,9 +407,20 @@ export default function Archive() {
   useEffect(() => () => {
     fileTimelineRef.current?.kill();
     zoomTimelineRef.current?.kill();
+    if (zoomFrameRef.current !== null) cancelAnimationFrame(zoomFrameRef.current);
+    zoomVeilRef.current?.remove();
     zoomCardRef.current?.remove();
-    if (zoomPreviousOverflowRef.current !== null) {
-      document.body.style.overflow = zoomPreviousOverflowRef.current;
+    morphFlyingRef.current?.remove();
+    morphFlyingRef.current = null;
+    pendingMorphRef.current = null;
+    morphTargetRef.current?.classList.remove("archiveMorphTarget");
+    morphTargetRef.current = null;
+    document.documentElement.classList.remove("archiveMorphInProgress");
+    if (zoomScrollGuardRef.current) {
+      window.removeEventListener("wheel", zoomScrollGuardRef.current);
+      window.removeEventListener("touchmove", zoomScrollGuardRef.current);
+      window.removeEventListener("keydown", zoomScrollGuardRef.current);
+      zoomScrollGuardRef.current = null;
     }
   }, []);
 

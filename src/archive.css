@@ -664,3 +664,36 @@
 .archiveProjectCardZoom .archiveProjectCardBottom {
   z-index: 3;
 }
+
+
+/* SHARED-IMAGE HANDOFF: prevent the destination tile from doubling while the
+   expanded card shrinks precisely into the first gallery image. */
+.archiveMorphInProgress .archiveProjectGallery {
+  animation: none !important;
+}
+.archiveMorphTarget {
+  visibility: hidden;
+}
+.archiveProjectCardZoomSettling,
+.archiveProjectCardZoomSettling:nth-child(even),
+.archiveProjectCardZoomSettling:nth-child(3n) {
+  transition: none !important;
+  pointer-events: none;
+  will-change: left, top, width, height;
+}
+.archiveProjectCardZoomSettling::after,
+.archiveProjectCardZoomSettling::before {
+  opacity: 0;
+  transition: opacity 230ms ease;
+}
+.archiveProjectCardZoomSettling .archiveProjectCardArt::before {
+  opacity: 0;
+  transition: opacity 230ms ease;
+}
+.archiveProjectCardZoomSettling .archiveProjectCardTop,
+.archiveProjectCardZoomSettling .archiveProjectCardBody,
+.archiveProjectCardZoomSettling .archiveProjectCardBottom {
+  opacity: 0;
+  transition: opacity 230ms ease, transform 230ms ease;
+  transform: translateY(-12px);
+}
