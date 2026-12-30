@@ -31,8 +31,8 @@ export const site = {
   },
 
   navigation: [
-    { index: "01", label: "WORK", section: "work" },
-    { index: "02", label: "ABOUT", section: "about" },
+    { index: "01", label: "ABOUT", section: "about" },
+    { index: "02", label: "WORK", section: "work" },
     { index: "03", label: "CONTACT", section: "contact" },
   ],
   

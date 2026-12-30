@@ -278,14 +278,14 @@ export default function Home() {
       });
   };
 
-  const workNav = site.navigation[0];
+  const firstNav = site.navigation[0];
 
   return (
     <>
       <PageTransition
         ref={transitionRef}
         textRef={transitionTextRef}
-        label={`${workNav.index} / ${workNav.label}`}
+        label={`${firstNav.index} / ${firstNav.label}`}
       />
       <main className="personaHome" ref={pageRef}>
         <div className="personaNoise" aria-hidden="true" />

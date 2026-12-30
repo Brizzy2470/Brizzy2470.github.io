@@ -92,7 +92,7 @@ export default function ProjectDetail() {
       <main className="detailMissing">
         <span>404 /// CASE FILE NOT FOUND</span>
         <h1>PROJECT MISSING.</h1>
-        <Link to="/">RETURN TO ARCHIVE →</Link>
+        <Link to="/">RETURN HOME →</Link>
       </main>
     );
   }
@@ -114,7 +114,7 @@ export default function ProjectDetail() {
       <main className="projectDetailPage">
         <header className="detailTopbar">
           <Link to="/#work" onClick={handleBackToWork}>
-            ← BACK TO ARCHIVE
+            ← BACK TO WORK
           </Link>
           <span>CASE FILE // {project.number}</span>
         </header>
