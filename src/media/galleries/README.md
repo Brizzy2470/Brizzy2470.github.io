@@ -1,9 +1,6 @@
-ADD PHOTO COLLECTIONS HERE
+THIS FOLDER IS NOT USED BY THE WEBSITE
 
-Example:
+Images added here will not appear anywhere.
 
-src/media/galleries/portraits/01.avif
-src/media/galleries/portraits/02.avif
-src/media/galleries/street-photography/01.avif
-
-Each folder automatically becomes a gallery. No React editing required.
+Put images in src/media/projects/<project-slug>/ instead.
+See "Add photography or graphic design to the archive" in OWNER_GUIDE.md.

@@ -1,19 +1,15 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { site } from "./data/site";
 import "./about.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const skills = [
-  "PHOTOSHOP",
-  "VIDEOTOGRAPHY",
-  "GRAPHIC DESIGN",
-  "SOCIAL MEDIA",
-];
-
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { about, owner } = site;
+  const [playerLabel, ...playerNumber] = about.playerTag.split(" ");
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -79,16 +75,16 @@ export default function About() {
   return (
     <section className="aboutSection" id="about" ref={sectionRef}>
       <div className="aboutHeader">
-        <span className="aboutNumber">01</span>
+        <span className="aboutNumber">{about.number}</span>
 
         <div>
-          <span className="aboutKicker">PROFILE DATA ///</span>
-          <h2 className="aboutTitle">ABOUT</h2>
+          <span className="aboutKicker">{about.kicker}</span>
+          <h2 className="aboutTitle">{about.title}</h2>
         </div>
 
         <span className="aboutStatus">
-          STATUS
-          <strong>ACTIVE</strong>
+          {about.statusLabel}
+          <strong>{about.statusValue}</strong>
         </span>
       </div>
 
@@ -96,13 +92,13 @@ export default function About() {
         <div className="aboutCharacterStage">
           <img
             className="aboutCharacterImage"
-            src="/images/profile/about-profile.avif"
+            src={about.portraitImage}
             alt="Profile portrait"
           />
 
           <div className="aboutCharacterName">
-            <span>PLAYER</span>
-            <strong>00</strong>
+            <span>{playerLabel}</span>
+            <strong>{playerNumber.join(" ")}</strong>
           </div>
 
           <div className="aboutCharacterReadout">
@@ -114,26 +110,22 @@ export default function About() {
         <div className="aboutInfoStack">
           <article className="aboutInfoBox aboutNameBox">
             <span className="aboutBoxLabel">NAME ///</span>
-            <h3>YOUR NAME</h3>
+            <h3>{owner.name}</h3>
           </article>
 
           <article className="aboutInfoBox aboutDescriptionBox">
             <span className="aboutBoxLabel">DESCRIPTION ///</span>
-            <p>
-              A short introduction goes here. Use this space to describe the
-              person, their creative interests, and the kind of work they enjoy
-              making.
-            </p>
+            <p>{about.bio}</p>
           </article>
 
           <article className="aboutInfoBox aboutSkillsBox">
             <div className="aboutSkillsHeader">
               <span className="aboutBoxLabel">SKILLS ///</span>
-              <span className="aboutSkillsHint">HOVER TO INSPECT</span>
+              <span className="aboutSkillsHint">{about.skillsHint}</span>
             </div>
 
             <div className="aboutSkillList">
-              {skills.map((skill, index) => (
+              {about.specialties.map((skill, index) => (
                 <div className="aboutSkillItem" key={skill}>
                   <span className="aboutSkillNumber">
                     {String(index + 1).padStart(2, "0")}
@@ -152,8 +144,8 @@ export default function About() {
       </div>
 
       <div className="aboutFooterNote">
-        <span>PROFILE // 01</span>
-        <strong>KEEP MAKING WEIRD THINGS.</strong>
+        <span>{about.footerLabel}</span>
+        <strong>{about.footerMessage}</strong>
       </div>
     </section>
   );

@@ -28,51 +28,32 @@ Recommended naming:
 - `02-process.jpg`
 - `03-final.jpg`
 
-### 3. Add lots of photography
-Create a folder inside:
+### 3. Add photography or graphic design to the archive
 
-`src/media/galleries/`
+The archive shows your projects, sorted by their tags. To add a set of photos or designs:
 
-For example:
+1. Add a project in `src/data/projects.ts`, as in step 2 above.
+2. In that project's `tags`, include `"PHOTOGRAPHY"` or `"GRAPHIC DESIGN"`. This decides which part of the archive it appears in. Without one of these tags, it won't appear in the archive at all.
+3. Put the images in `src/media/projects/`, in a folder named exactly like the project's `slug`.
 
-`src/media/galleries/portraits/`
+For example, a project with `slug: "city-portraits"` and `tags: ["PORTRAITS", "PHOTOGRAPHY"]` uses this folder:
 
-Then drop photos into it:
+`src/media/projects/city-portraits/`
 
 - `01.jpg`
 - `02.jpg`
 - `03.jpg`
 
-That's it. The folder automatically becomes a gallery on the website.
+The project then appears in both the Work section and the archive. To add more photos later, just add them to the same folder.
 
-Examples:
+## Profile pictures
 
-- `src/media/galleries/portraits/`
-- `src/media/galleries/street-photography/`
-- `src/media/galleries/events/`
-- `src/media/galleries/graphic-design/`
+There are two, both in `public/images/profile/`:
 
-The site converts folder names into readable gallery titles automatically.
+- `profile.avif` is the photo on the landing page.
+- `about-profile.avif` is the cutout portrait in the About section. Use an image with a transparent background.
 
-## Optional gallery customization
-
-You only need `src/data/galleries.ts` when you want to:
-
-- rename a gallery without renaming its folder
-- add a gallery description
-- control gallery order
-- change how many photos are initially previewed
-- add captions to individual photos
-
-Adding photos alone does **not** require editing this file.
-
-## Profile picture
-
-Put the profile image here:
-
-`public/images/profile/profile.avif`
-
-The included project temporarily falls back to the profile photo currently hosted in the original GitHub repository if this local file has not been added yet.
+To change one, upload a new image with the same name. To use a different name or file type, also update `profileImage` or `portraitImage` in `src/data/site.ts`.
 
 ## Photo recommendations
 

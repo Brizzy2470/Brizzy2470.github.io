@@ -12,8 +12,8 @@ The short version:
 
 - Website text and contact information: `src/data/site.ts`
 - Projects: `src/data/projects.ts`
-- Photography: drop images into `src/media/galleries/<gallery-name>/`
 - Project images: drop images into `src/media/projects/<project-slug>/`
+- Archive: tag a project `PHOTOGRAPHY` or `GRAPHIC DESIGN` to show it there
 
 ## Developer setup
 
