@@ -12,4 +12,4 @@ src/media/projects/project-alpha/03-final.avif
 
 The first image becomes the project cover automatically.
 
-Overall try to use compressed image types like avif, webp. 
+Use JPG, PNG, WebP or AVIF. Full-size photos are fine: the site makes smaller copies when it publishes. 

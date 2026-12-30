@@ -53,4 +53,6 @@ Gallery and project images are discovered at build time with Vite's `import.meta
 - WebP
 - AVIF
 
+Project photos are resized during `npm run build`: a small copy for the photo grids and a large copy for covers and the zoomed view. The originals are not published. The first build takes about a minute; later builds reuse the finished copies. `npm run dev` shows the original files.
+
 The photo archive uses a masonry layout, lazy-loaded images, and a fullscreen lightbox with keyboard and swipe navigation.

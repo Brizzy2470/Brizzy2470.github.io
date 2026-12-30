@@ -26,11 +26,28 @@ const galleryModules = import.meta.glob<string>(
   },
 );
 
-const projectModules = import.meta.glob<string>(
+// Project photos are resized when the site is built (see vite.config.ts), so
+// full-size originals can be added as they are. "small" is for the photo grids,
+// "large" is for covers and the zoomed view.
+export type ProjectImage = {
+  small: string;
+  large: string;
+};
+
+const smallProjectModules = import.meta.glob<string>(
   "../media/projects/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}",
   {
     eager: true,
-    query: "?url",
+    query: "?w=900&format=avif&quality=55&effort=3",
+    import: "default",
+  },
+);
+
+const largeProjectModules = import.meta.glob<string>(
+  "../media/projects/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}",
+  {
+    eager: true,
+    query: "?w=2000&h=2000&fit=inside&format=avif&quality=60&effort=3",
     import: "default",
   },
 );
@@ -96,11 +113,14 @@ export const photoGalleries: PhotoGallery[] = Object.entries(grouped)
   })
   .sort((a, b) => a.order - b.order || naturalSort(a.title, b.title));
 
-export const getProjectImages = (slug: string) => {
+export const getProjectImages = (slug: string): ProjectImage[] => {
   const marker = `/projects/${slug}/`;
 
-  return Object.entries(projectModules)
-    .filter(([path]) => path.includes(marker))
-    .sort(([pathA], [pathB]) => naturalSort(pathA, pathB))
-    .map(([, src]) => src);
+  return Object.keys(largeProjectModules)
+    .filter((path) => path.includes(marker))
+    .sort(naturalSort)
+    .map((path) => ({
+      small: smallProjectModules[path],
+      large: largeProjectModules[path],
+    }));
 };

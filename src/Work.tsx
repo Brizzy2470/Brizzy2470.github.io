@@ -109,7 +109,7 @@ export default function Work() {
         <div className="projectList">
           {projects.map((project) => {
             const discoveredImages = getProjectImages(project.slug);
-            const coverImage = project.coverImage ?? discoveredImages[0];
+            const coverImage = project.coverImage ?? discoveredImages[0]?.large;
 
             return (
               <article className="projectCard" key={project.slug}>

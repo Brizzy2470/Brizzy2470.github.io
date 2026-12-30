@@ -12,6 +12,7 @@ type Category = "photography" | "graphic-design";
 
 type ArchiveImage = {
   src: string;
+  thumbnail: string;
   imageNumber: number;
 };
 
@@ -51,10 +52,12 @@ const collections = categories.map((category) => {
       project.tags.some((tag) => normalizeTag(tag) === normalizeTag(category.label)),
     )
     .map((project) => {
-      const sources = Array.from(new Set([
-        ...(project.coverImage ? [project.coverImage] : []),
-        ...getProjectImages(project.slug),
-      ]));
+      const discovered = getProjectImages(project.slug);
+      const cover = project.coverImage;
+      const sources =
+        cover && !discovered.some((image) => image.large === cover)
+          ? [{ small: cover, large: cover }, ...discovered]
+          : discovered;
 
       return {
         number: project.number,
@@ -63,7 +66,11 @@ const collections = categories.map((category) => {
         category: project.category,
         description: project.description,
         tags: project.tags,
-        images: sources.map((src, index) => ({ src, imageNumber: index + 1 })),
+        images: sources.map(({ small, large }, index) => ({
+          src: large,
+          thumbnail: small,
+          imageNumber: index + 1,
+        })),
       };
     });
 
@@ -321,6 +328,9 @@ export default function Archive() {
 
     const gallery = resultsRef.current?.querySelector<HTMLElement>(".archiveProjectGallery");
     if (!gallery) return;
+    // The shrinking image already reveals this gallery. Without this, its fade-in
+    // would play once the transition ends and make the whole gallery blink.
+    gallery.style.animation = "none";
     const target = gallery.querySelector<HTMLImageElement>(".archiveMasonry .archiveTile img");
     if (!target || !pending.cover) {
       pending.started = true;
@@ -563,7 +573,7 @@ export default function Archive() {
                         aria-label={`View ${activeProject.title} image ${image.imageNumber}`}
                       >
                         <img
-                          src={image.src}
+                          src={image.thumbnail}
                           alt={`${activeProject.title} — image ${image.imageNumber}`}
                           loading="lazy"
                           decoding="async"

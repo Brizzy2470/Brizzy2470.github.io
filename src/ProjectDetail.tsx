@@ -97,7 +97,7 @@ export default function ProjectDetail() {
     );
   }
 
-  const discoveredImages = getProjectImages(project.slug);
+  const discoveredImages = getProjectImages(project.slug).map((image) => image.large);
   const heroImage = project.coverImage ?? discoveredImages[0];
   const remainingImages = project.coverImage
     ? discoveredImages

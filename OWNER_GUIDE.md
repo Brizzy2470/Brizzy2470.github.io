@@ -57,10 +57,12 @@ To change one, upload a new image with the same name. To use a different name or
 
 ## Photo recommendations
 
-For good loading speed:
+A few tips:
 
-- JPG or WebP is best for photographs.
-- Try to keep normal portfolio images around 1–3 MB or less.
+- Use JPG, PNG, WebP or AVIF. iPhone HEIC photos will not show up, so save those as JPG first.
+- Full-size project photos are fine. The site makes smaller copies when it publishes, and visitors only download those.
+- GitHub's upload page accepts files up to 25 MB each.
+- Profile pictures are not shrunk automatically, so keep those under about 500 KB.
 - Keep the full-resolution originals somewhere else as a backup.
 - Use numbered filenames (`01`, `02`, `03`) when the order matters.
 

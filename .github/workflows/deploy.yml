@@ -31,6 +31,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Reuse photos resized by earlier deploys
+        uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/imagetools
+          key: photos-${{ hashFiles('src/media/projects/**', 'src/data/media.ts') }}
+          restore-keys: photos-
+
       - name: Build website
         run: npm run build
 
