@@ -55,6 +55,15 @@ There are two, both in `public/images/profile/`:
 
 To change one, upload a new image with the same name. To use a different name or file type, also update `profileImage` or `portraitImage` in `src/data/site.ts`.
 
+## Link preview
+
+When someone shares the site, apps show a title, a sentence and a picture.
+
+- The picture is `public/images/profile/link-preview.jpg`. To change it, upload a new JPG with the same name, 1200 × 630 pixels.
+- The title and sentence are near the bottom of `index.html`, in the lines marked `og:title` and `og:description`.
+
+Apps remember old previews for a while, so a change may take a few days to show.
+
 ## Photo recommendations
 
 A few tips:
