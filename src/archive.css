@@ -359,6 +359,8 @@
   position: relative;
   min-height: 0;
   display: grid;
+  /* Fixes the frame size, so a tall image shrinks to fit instead of stretching it. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: 1rem 4.5rem;
 }
