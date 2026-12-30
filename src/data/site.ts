@@ -53,7 +53,7 @@ export const site = {
     skillsHint: "HOVER TO INSPECT",
     specialties: [
       "PHOTOSHOP",
-      "VIDEOTOGRAPHY",
+      "VIDEOGRAPHY",
       "GRAPHIC DESIGN",
       "SOCIAL MEDIA",
     ],
